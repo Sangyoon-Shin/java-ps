@@ -2,70 +2,70 @@ import java.io.*;
 import java.util.*;
 
 public class Test {
-    static int n, k;
-    static int res;
+    static int n, m;
     static int[][] map;
+    static int[][] res;
     static boolean[][] visited;
     static int[] dr = new int[] {-1, 1, 0, 0};
     static int[] dc = new int[] {0, 0, -1, 1};
     public static void main(String[] args) throws IOException{
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
-        StringTokenizer st;
+        StringTokenizer st = new StringTokenizer(br.readLine());
 
-        String s = br.readLine();
-        int res = myAtoi(s);
-        System.out.println(res);
+        n = Integer.parseInt(st.nextToken());
+        m = Integer.parseInt(st.nextToken());
 
+        map = new int[n][m];
+        res = new int[n][m];
+        visited = new boolean[n][m];
 
+        for (int i = 0; i < n; i++){
+            st = new StringTokenizer(br.readLine());
+
+            for (int j = 0; j < m; j++){
+                map[i][j] = Integer.parseInt(st.nextToken());
+            }
+        }
+        showMap();
+        bfs();
+        showRes();
     }
-    public static int myAtoi(String s) {
-        s = s.trim();
-
-        StringBuilder sb = new StringBuilder();
-
-        boolean isFirstZero = true;
-        for (int i = 0; i < s.length(); i++){
-            if (i == 0 && s.charAt(i) == '-'){
-                sb.append(s.charAt(i));
-                continue;
-            } else if (i == 0 && s.charAt(i) == '+'){
-                continue;
+    public static void showMap(){
+        for (int i = 0; i < n; i++){
+            for (int j = 0; j < m; j++){
+                System.out.print(map[i][j] + " ");
             }
-            if (isFirstZero && s.charAt(i) == '0'){
-                continue;
-            } else if (!isFirstZero && s.charAt(i) == '0'){
-                sb.append(s.charAt(i));
-                continue;
-            }
-            if (s.charAt(i) >= '1' && s.charAt(i) <= '9'){
-                isFirstZero = false;
-                sb.append(s.charAt(i));
-            } else {
-                break;
+            System.out.println();
+        }
+    }
+    public static void bfs(){
+        ArrayDeque<int[]> q = new ArrayDeque<>();
+
+        q.addLast(new int[] {0, 0});
+        visited[0][0] = true;
+
+        while (!q.isEmpty()){
+            int[] cur = q.removeFirst();
+
+            for (int i = 0; i < 4; i++){
+                int ddr = cur[0] + dr[i];
+                int ddc = cur[1] + dc[i];
+                if (ddr >= 0 && ddr < n && ddc >= 0 && ddc < m){
+                    if (!visited[ddr][ddc] && map[ddr][ddc] == 1){
+                        visited[ddr][ddc] = true;
+                        q.addLast(new int[] {ddr, ddc});
+                        res[ddr][ddc] = res[cur[0]][cur[1]] + 1;
+                    }
+                }
             }
         }
-
-        if (sb.length() == 0){
-            return 0;
-        }
-        if (sb.length() > 12){
-            String cur = sb.toString();
-            if (cur.charAt(0) == '-'){
-                return Integer.MIN_VALUE;
-            } else {
-                return Integer.MAX_VALUE;
+    }
+    public static void showRes(){
+        for (int i = 0; i < n; i++){
+            for (int j = 0; j < m; j++){
+                System.out.print(res[i][j] + " ");
             }
-        } else {
-            long cur = Long.parseLong(sb.toString());
-            if (cur > Integer.MAX_VALUE){
-                return Integer.MAX_VALUE;
-            } else if (cur < Integer.MIN_VALUE){
-                return Integer.MIN_VALUE;
-            } else {
-                return (int)cur;
-            }
-
+            System.out.println();
         }
-
     }
 }
